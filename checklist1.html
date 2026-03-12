@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чек-лист физиотерапии</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: transparent;
+            min-height: auto;
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            padding: 0;
+        }
+        .card {
+            max-width: 550px;
+            width: 100%;
+            background: transparent;
+            padding: 0;
+            margin: 0;
+        }
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #0b3b4b;
+            margin: 0 0 15px 0;
+            border-left: 7px solid #3fa7b4;
+            padding-left: 15px;
+            background: linear-gradient(to right, #e2f0f3, transparent);
+            border-radius: 0 40px 40px 0;
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0 0 20px 0;
+            justify-content: flex-start;
+        }
+        .ctrl-btn {
+            background: white;
+            border: 1px solid #c0d0d8;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            color: #1e4e5f;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ctrl-btn:hover {
+            background: #e8f2f7;
+        }
+        .ctrl-btn.active {
+            background: #1b6b7a;
+            color: white;
+            border-color: #1b6b7a;
+        }
+        .checklist-container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #d0e0e8;
+            box-shadow: 0 2px 8px rgba(0,30,40,0.05);
+            margin: 0 0 10px 0;
+        }
+        .checklist-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 15px 0;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1b5162;
+            background: #e3f0f5;
+            padding: 8px 16px;
+            border-radius: 40px;
+        }
+        .checklist-header span {
+            background: #0b3b4b;
+            color: white;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+        }
+        .checklist-item {
+            margin: 0 0 12px 0;
+            border-bottom: 1px dashed #b8d2dd;
+            padding: 0 0 10px 0;
+        }
+        .main-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            padding: 4px 0;
+        }
+        .main-row input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #1b6b7a;
+            flex-shrink: 0;
+            margin: 2px 0 0 0;
+        }
+        .main-row .item-text {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #10313c;
+        }
+        .note-text {
+            margin: 8px 0 0 32px;
+            padding: 10px 14px;
+            background: #ecf7ff;
+            border-left: 4px solid #3fa7b4;
+            border-radius: 16px 8px 8px 16px;
+            font-style: italic;
+            color: #1c5565;
+            font-size: 0.92rem;
+        }
+        .stats {
+            background: #e9f2f7;
+            padding: 10px 16px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            margin: 10px 0 0 0;
+            color: #104451;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .reset-btn {
+            background: transparent;
+            border: 1px solid #8fb4c2;
+            color: #1b5565;
+            padding: 5px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .footer-note {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #5f8b99;
+            margin: 0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Как контролировать работу аппаратов физиотерапии</h1>
+
+        <div class="button-group">
+            <button class="ctrl-btn" id="btnTech">🔧 Технический контроль</button>
+            <button class="ctrl-btn" id="btnMed">🩺 Медицинский контроль</button>
+            <button class="ctrl-btn" id="btnDoc">📋 Документальный контроль</button>
+        </div>
+
+        <div id="checklistDisplay" class="checklist-container"></div>
+
+        <div class="footer-note">✦ Отмечайте пункты — появятся полезные примечания ✦</div>
+    </div>
+
+    <script>
+        (function() {
+            const checklists = {
+                tech: {
+                    title: 'Технический контроль',
+                    emoji: '🔧',
+                    items: [
+                        { text: 'Проводите регулярную проверку оборудования', note: 'аппараты должны проходить плановое техническое обслуживание (ТО) в соответствии с рекомендациями производителя' },
+                        { text: 'Проводите калибровку', note: 'некоторые приборы, например, лазерные или ультразвуковые, требуют периодической поверки метрологическими службами' },
+                        { text: 'Перед каждым использованием медработники проводят визуальный осмотр', note: 'необходимо проверять целостность корпуса, проводов, электродов и других элементов' },
+                        { text: 'Организовали тестовый запуск', note: 'некоторые аппараты имеют режим самодиагностики, который помогает выявить неисправности' }
+                    ]
+                },
+                med: {
+                    title: 'Медицинский контроль',
+                    emoji: '🩺',
+                    items: [
+                        { text: 'Соблюдаете показания и противопоказания', note: 'перед процедурой следует убедиться, что метод физиотерапии подходит пациенту' },
+                        { text: 'Контролируете параметры процедуры', note: 'точно выставляете дозировку – интенсивность, время, частоту – в соответствии с назначением' },
+                        { text: 'Наблюдаете за пациентом', note: 'во время сеанса необходимо следить за состоянием пациента: проверять отсутствие ожогов, аллергических реакций, болезненности' }
+                    ]
+                },
+                doc: {
+                    title: 'Документальный контроль',
+                    emoji: '📋',
+                    items: [
+                        { text: 'Ведете журналы', note: 'фиксируете даты проведения ТО, ремонтов, замены деталей' },
+                        { text: 'Записываете назначения и проведенные процедуры', note: 'фиксировать сведения следует в медицинской карте пациента и журнале физиокабинета' },
+                        { text: 'Есть сертификаты и разрешения', note: 'аппараты должны иметь регистрационные удостоверения, а персонал – соответствующую квалификацию' }
+                    ]
+                }
+            };
+
+            let currentType = 'tech';
+            let checkedState = {};
+
+            const displayDiv = document.getElementById('checklistDisplay');
+            const btnTech = document.getElementById('btnTech');
+            const btnMed = document.getElementById('btnMed');
+            const btnDoc = document.getElementById('btnDoc');
+
+            function loadState() {
+                try {
+                    const saved = localStorage.getItem('physioFinalNoGap');
+                    if (saved) checkedState = JSON.parse(saved) || {};
+                } catch { checkedState = {}; }
+            }
+
+            function saveState() {
+                try { localStorage.setItem('physioFinalNoGap', JSON.stringify(checkedState)); } catch {}
+            }
+
+            function resetCurrent() {
+                const prefix = currentType + '-';
+                Object.keys(checkedState).forEach(key => {
+                    if (key.startsWith(prefix)) delete checkedState[key];
+                });
+                saveState();
+                render(currentType);
+            }
+
+            function toggleCheckbox(type, index) {
+                const key = `${type}-${index}`;
+                if (checkedState[key]) delete checkedState[key];
+                else checkedState[key] = true;
+                saveState();
+                render(type);
+            }
+
+            function setActiveButton(type) {
+                [btnTech, btnMed, btnDoc].forEach(btn => btn.classList.remove('active'));
+                if (type === 'tech') btnTech.classList.add('active');
+                if (type === 'med') btnMed.classList.add('active');
+                if (type === 'doc') btnDoc.classList.add('active');
+            }
+
+            function render(type) {
+                const data = checklists[type];
+                if (!data) return;
+
+                let html = `<div class="checklist-header"><span>${data.emoji}</span> ${data.title}</div>`;
+
+                data.items.forEach((item, idx) => {
+                    const key = `${type}-${idx}`;
+                    const isChecked = !!checkedState[key];
+
+                    html += `<div class="checklist-item">`;
+                    html += `<div class="main-row" onclick="toggleCheckbox('${type}', ${idx})">`;
+                    html += `<input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleCheckbox('${type}', ${idx})">`;
+                    html += `<span class="item-text">${item.text}</span>`;
+                    html += `</div>`;
+                    if (isChecked) {
+                        html += `<div class="note-text">💡 ${item.note}</div>`;
+                    }
+                    html += `</div>`;
+                });
+
+                const total = data.items.length;
+                const done = data.items.filter((_, idx) => !!checkedState[`${type}-${idx}`]).length;
+                const percent = total ? Math.round((done / total) * 100) : 0;
+
+                html += `<div class="stats">`;
+                html += `<span>✅ Выполнено: ${done} из ${total} (${percent}%)</span>`;
+                html += `<span class="reset-btn" onclick="resetCurrent()">⟲ Сбросить</span>`;
+                html += `</div>`;
+
+                displayDiv.innerHTML = html;
+                setActiveButton(type);
+            }
+
+            window.toggleCheckbox = toggleCheckbox;
+            window.resetCurrent = resetCurrent;
+
+            loadState();
+            
+            btnTech.addEventListener('click', () => { currentType = 'tech'; render('tech'); });
+            btnMed.addEventListener('click', () => { currentType = 'med'; render('med'); });
+            btnDoc.addEventListener('click', () => { currentType = 'doc'; render('doc'); });
+
+            render('tech');
+        })();
+    </script>
+</body>
+</html>
